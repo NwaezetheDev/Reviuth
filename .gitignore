@@ -1,0 +1,110 @@
+# ============================================
+# Reviuth Monorepo - Git Ignore File
+# ============================================
+
+# ============================================
+# Dependencies
+# ============================================
+node_modules/
+**/node_modules/
+
+# ============================================
+# Build Outputs
+# ============================================
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# Java/Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Gradle
+.gradle/
+build/
+
+# ============================================
+# IDE and Editor
+# ============================================
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ============================================
+# Environment and Secrets
+# ============================================
+.env
+*.local
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Keep env folder templates (they only have placeholders)
+!env/
+!env/.env.example
+!env/.env.dev
+!env/.env.test
+!env/.env.prod
+
+# ============================================
+# Docker
+# ============================================
+docker-compose.override.yml
+.docker/
+
+# ============================================
+# Logs
+# ============================================
+*.log
+logs/
+_logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# ============================================
+# OS Files
+# ============================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ============================================
+# Testing
+# ============================================
+coverage/
+*.lcov
+.nyc_output/
+
+# ============================================
+# Misc
+# ============================================
+*.pem
+.turbo
+*.tsbuildinfo
+next-env.d.ts
+_update-notifier-last-checked
+
+# ============================================
+# Package Manager Lock Files (keep one)
+# ============================================
+# Uncomment the ones you don't use:
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml

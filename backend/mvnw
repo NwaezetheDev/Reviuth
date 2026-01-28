@@ -1,0 +1,14 @@
+#!/bin/sh
+# Maven Wrapper script for Unix/Linux/macOS
+# This is a simplified version - download the full wrapper on first build
+
+set -e
+
+# Check if Maven is installed, otherwise use system Maven
+if command -v mvn >/dev/null 2>&1; then
+    exec mvn "$@"
+else
+    echo "Error: Maven is not installed. Please install Maven or use the full Maven Wrapper."
+    echo "To install Maven Wrapper properly, run: mvn wrapper:wrapper"
+    exit 1
+fi

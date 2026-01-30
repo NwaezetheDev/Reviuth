@@ -47,13 +47,18 @@ build/
 # Environment and Secrets
 # ============================================
 .env
-*.local
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
 
-# Keep env folder templates (they only have placeholders)
+# ⚠️ LOCAL FILES WITH REAL SECRETS - NEVER COMMIT
+# These files contain actual credentials and are ignored
+env/.env.local
+env/.env.*.local
+
+# ✅ TEMPLATE FILES - Safe to commit (placeholders only)
+# These are tracked and contain placeholder values
 !env/
 !env/.env.example
 !env/.env.dev

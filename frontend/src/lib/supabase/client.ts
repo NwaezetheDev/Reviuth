@@ -1,8 +1,8 @@
 /**
  * Supabase Client (Browser)
  * 
- * This module creates a singleton Supabase client for client-side use.
- * It uses the anon key which is safe to expose in the browser.
+ * This module creates a Supabase client for client-side use with cookie-based sessions.
+ * Uses @supabase/ssr for proper Next.js App Router integration.
  * 
  * Security notes:
  * - The anon key is public and safe for client-side code
@@ -10,41 +10,20 @@
  * - Never expose the service role key in client code
  */
 
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
 
 // Environment variables (NEXT_PUBLIC_ prefix exposes to browser)
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-// Validate environment variables
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    "Missing Supabase environment variables. " +
-    "Please set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY"
-  );
-}
-
-// Create a singleton instance for the browser
-let supabaseInstance: SupabaseClient | null = null;
-
-export function getSupabaseClient(): SupabaseClient {
-  if (!supabaseInstance) {
-    supabaseInstance = createClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        // Store session in localStorage (default)
-        persistSession: true,
-        // Automatically refresh token before expiry
-        autoRefreshToken: true,
-        // Detect session from URL (for OAuth callbacks)
-        detectSessionInUrl: true,
-      },
-    });
-  }
-  return supabaseInstance;
+// Create a browser client that uses cookies for session storage
+// This ensures sessions are synced between client and server (middleware)
+export function createClient() {
+  return createBrowserClient(supabaseUrl, supabaseAnonKey);
 }
 
 // Export a default instance for convenience
-export const supabase = getSupabaseClient();
+export const supabase = createClient();
 
 // Type definitions for database schema (extend as needed)
 export interface Database {

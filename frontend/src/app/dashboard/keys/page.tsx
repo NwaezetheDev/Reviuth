@@ -9,6 +9,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { formatDate } from "@/lib/utils/formatDate";
 
 interface ApiKey {
   id: string;
@@ -179,7 +180,7 @@ export default function KeysPage() {
                 </td>
                 <td className="px-6 py-4 text-sm text-gray-500">
                   {key.lastUsed
-                    ? new Date(key.lastUsed).toLocaleDateString()
+                    ? formatDate(key.lastUsed)
                     : "Never"}
                 </td>
                 <td className="px-6 py-4 text-right">

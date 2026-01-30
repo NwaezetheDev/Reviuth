@@ -8,6 +8,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { formatDateTime } from "@/lib/utils/formatDate";
 
 interface TrustEvent {
   id: string;
@@ -130,7 +131,7 @@ export default function EventsPage() {
                   <div className="flex items-center gap-4 text-xs text-gray-500">
                     <span>Session: {event.sessionId}</span>
                     <span>Score: {event.score}</span>
-                    <span>{new Date(event.timestamp).toLocaleString()}</span>
+                    <span>{formatDateTime(event.timestamp)}</span>
                   </div>
                 </div>
 

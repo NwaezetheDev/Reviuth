@@ -8,6 +8,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { formatDateTime } from "@/lib/utils/formatDate";
 
 interface Session {
   id: string;
@@ -200,7 +201,7 @@ export default function SessionsPage() {
                       {session.events}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500">
-                      {new Date(session.lastActivity).toLocaleString()}
+                      {formatDateTime(session.lastActivity)}
                     </td>
                   </motion.tr>
                 );

@@ -1,27 +1,22 @@
 # Reviuth Backend Dockerfile
 # Multi-stage build for Spring Boot 3 with Java 21
 
-# Stage 1: Build stage
-FROM eclipse-temurin:21-jdk-alpine AS builder
+# Stage 1: Build stage using Maven image
+FROM maven:3.9.6-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /app
 
-# Copy Maven wrapper and pom.xml first (for better layer caching)
+# Copy pom.xml first (for better layer caching)
 COPY pom.xml .
-COPY .mvn .mvn
-COPY mvnw .
-
-# Make mvnw executable
-RUN chmod +x mvnw
 
 # Download dependencies (cached layer)
-RUN ./mvnw dependency:go-offline -B
+RUN mvn dependency:go-offline -B
 
 # Copy source code
 COPY src ./src
 
 # Build the application
-RUN ./mvnw clean package -DskipTests -B
+RUN mvn clean package -DskipTests -B
 
 # Stage 2: Runtime stage
 FROM eclipse-temurin:21-jre-alpine

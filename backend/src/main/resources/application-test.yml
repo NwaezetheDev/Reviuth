@@ -19,7 +19,28 @@ spring:
       host: localhost
       port: 6379
 
+  # Security configuration for tests
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Use a dummy issuer for tests (will be mocked)
+          issuer-uri: https://test.supabase.co/auth/v1
+
+# Supabase Configuration (test values)
+supabase:
+  url: https://test.supabase.co
+  jwt:
+    issuer: https://test.supabase.co/auth/v1
+    secret: test-secret
+
+# App Configuration
+app:
+  cors:
+    allowed-origins: http://localhost:3000
+
 logging:
   level:
     root: WARN
     com.reviuth: DEBUG
+    org.springframework.security: DEBUG

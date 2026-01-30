@@ -167,11 +167,105 @@ npm run lint     # ESLint check
 ./mvnw spotbugs:check   # Bug detection
 ```
 
+## Authentication & Authorization
+
+Reviuth uses **Supabase Auth** for authentication and implements **Role-Based Access Control (RBAC)**.
+
+### Authentication Flow
+
+1. **Sign Up/Sign In**: Users authenticate via Supabase (email/password, OAuth, or magic link)
+2. **JWT Token**: Supabase issues a JWT token upon successful authentication
+3. **API Requests**: Frontend includes the JWT in the `Authorization: Bearer <token>` header
+4. **Token Validation**: Backend validates the JWT using Supabase's JWKS endpoint
+5. **Role Authorization**: Backend checks user roles from the database for protected endpoints
+
+### User Roles
+
+| Role | Level | Permissions |
+|------|-------|-------------|
+| `OWNER` | 4 | Full access, billing, delete projects |
+| `ADMIN` | 3 | Manage team, create/rotate API keys |
+| `DEVELOPER` | 2 | View data, manage integrations |
+| `VIEWER` | 1 | Read-only dashboard access |
+
+Roles are hierarchical: higher roles inherit permissions of lower roles.
+
+### Setting Up Supabase Auth
+
+1. **Create a Supabase Project** at [supabase.com](https://supabase.com)
+
+2. **Enable Auth Providers** in the Supabase dashboard:
+   - Email/Password
+   - Google OAuth
+   - GitHub OAuth
+
+3. **Get API Keys** from Project Settings > API:
+   - `NEXT_PUBLIC_SUPABASE_URL`: Your project URL
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Public anon key (safe for client)
+   - `SUPABASE_SERVICE_ROLE_KEY`: Service role key (backend only, never expose!)
+   - `SUPABASE_JWT_SECRET`: JWT secret for token verification
+
+4. **Create the `user_roles` Table** in Supabase SQL Editor:
+   ```sql
+   CREATE TABLE user_roles (
+     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+     user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+     role TEXT NOT NULL CHECK (role IN ('OWNER', 'ADMIN', 'DEVELOPER', 'VIEWER')),
+     created_at TIMESTAMPTZ DEFAULT NOW(),
+     updated_at TIMESTAMPTZ DEFAULT NOW()
+   );
+
+   -- Enable RLS
+   ALTER TABLE user_roles ENABLE ROW LEVEL SECURITY;
+
+   -- Allow users to read their own role
+   CREATE POLICY "Users can view own role" ON user_roles
+     FOR SELECT USING (auth.uid() = user_id);
+
+   -- Only allow service role to modify roles
+   CREATE POLICY "Service role manages roles" ON user_roles
+     FOR ALL USING (auth.jwt() ->> 'role' = 'service_role');
+   ```
+
+5. **Update Environment Files** with your Supabase credentials (see `env/.env.example`)
+
+### Protected Routes
+
+**Frontend (Next.js Middleware):**
+- `/dashboard/*` - Requires authentication
+
+**Backend (Spring Security):**
+- `GET /api/v1/users/me` - Any authenticated user
+- `GET /api/v1/users/{id}/role` - ADMIN or higher
+- `PUT /api/v1/users/{id}/role` - OWNER only
+- `GET /api/v1/keys` - DEVELOPER or higher
+- `POST /api/v1/keys` - ADMIN or higher
+- `DELETE /api/v1/keys/{id}` - OWNER only
+
+### Security Notes
+
+- **Never commit secrets**: Use environment variables or a secrets manager
+- **HTTP-only cookies**: Session tokens are stored in secure HTTP-only cookies
+- **CSRF protection**: Forms include CSRF tokens for protection
+- **Input validation**: All inputs are sanitized to prevent injection attacks
+- **RLS policies**: Database-level security via Supabase Row Level Security
+
 ## API Endpoints
 
 ### Health & Status
-- `GET /api/health` - Health check
-- `GET /api/` - API info
+- `GET /api/health` - Health check (public)
+- `GET /api/` - API info (public)
+
+### Users (Protected)
+- `GET /api/v1/users/me` - Get current user profile
+- `GET /api/v1/users/{id}/role` - Get user's role (ADMIN+)
+- `PUT /api/v1/users/{id}/role` - Update user's role (OWNER)
+
+### API Keys (Protected)
+- `GET /api/v1/keys` - List API keys (DEVELOPER+)
+- `POST /api/v1/keys` - Create API key (ADMIN+)
+- `POST /api/v1/keys/{id}/rotate` - Rotate API key (ADMIN+)
+- `DELETE /api/v1/keys/{id}` - Delete API key (OWNER)
 
 ### Trust Verification (Coming Soon)
 - `POST /api/v1/events` - Submit trust event
